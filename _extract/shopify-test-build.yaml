@@ -1,0 +1,57 @@
+steps:
+  - name: python:3.12-slim
+    entrypoint: python3
+    secretEnv: ['SHOPIFY_KEY', 'SHOPIFY_SEC']
+    args:
+      - -c
+      - |
+        import json, os, urllib.request
+
+        shop = "3ypawr-44.myshopify.com"
+        body = json.dumps({
+            "client_id": os.environ["SHOPIFY_KEY"],
+            "client_secret": os.environ["SHOPIFY_SEC"],
+            "grant_type": "client_credentials",
+        }).encode()
+        req = urllib.request.Request(
+            f"https://{shop}/admin/oauth/access_token",
+            data=body, headers={"Content-Type": "application/json"})
+        tok = json.load(urllib.request.urlopen(req, timeout=30))
+        token = tok["access_token"]
+        print("TOKEN_OK expires_in:", tok.get("expires_in"))
+
+        def get(path):
+            r = urllib.request.Request(
+                f"https://{shop}/admin/api/2025-07/{path}",
+                headers={"X-Shopify-Access-Token": token})
+            return json.load(urllib.request.urlopen(r, timeout=30))
+
+        s = get("shop.json")["shop"]
+        print("== shop ==")
+        print("name:", s.get("name"), "| domain:", s.get("myshopify_domain"),
+              "| currency:", s.get("currency"), "| plan:", s.get("plan_name"))
+
+        print("== products ==")
+        ps = get("products.json?limit=50").get("products", [])
+        print("count:", len(ps))
+        for p in ps:
+            v = (p.get("variants") or [{}])[0]
+            img = (p.get("images") or [{}])[0].get("src", "")
+            print("---")
+            print("id:", p["id"], "| status:", p.get("status"))
+            print("title:", p.get("title"))
+            print("price:", v.get("price"), "| sku:", v.get("sku"),
+                  "| inventory:", v.get("inventory_quantity"))
+            print("tags:", p.get("tags"))
+            print("image:", img[:120])
+            text = (p.get("body_html") or "").replace("\n", " ")
+            print("body:", text[:400])
+availableSecrets:
+  secretManager:
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-key/versions/latest
+      env: SHOPIFY_KEY
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-secret/versions/latest
+      env: SHOPIFY_SEC
+timeout: 120s
+options:
+  logging: CLOUD_LOGGING_ONLY

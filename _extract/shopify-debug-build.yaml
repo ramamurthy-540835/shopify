@@ -1,0 +1,49 @@
+steps:
+  - name: python:3.12-slim
+    entrypoint: python3
+    secretEnv: ['SHOPIFY_KEY', 'SHOPIFY_SEC']
+    args:
+      - -c
+      - |
+        import json, os, urllib.request, urllib.error
+
+        shop = "3ypawr-44.myshopify.com"
+        body = json.dumps({
+            "client_id": os.environ["SHOPIFY_KEY"],
+            "client_secret": os.environ["SHOPIFY_SEC"],
+            "grant_type": "client_credentials",
+        }).encode()
+        req = urllib.request.Request(
+            f"https://{shop}/admin/oauth/access_token",
+            data=body, headers={"Content-Type": "application/json"})
+        tok = json.load(urllib.request.urlopen(req, timeout=30))
+        token = tok["access_token"]
+        print("TOKEN_OK scope:", tok.get("scope"))
+
+        def get(path):
+            r = urllib.request.Request(
+                f"https://{shop}/admin/api/2025-07/{path}",
+                headers={"X-Shopify-Access-Token": token})
+            try:
+                resp = urllib.request.urlopen(r, timeout=30)
+                print(path, "-> HTTP", resp.status)
+                return json.load(resp)
+            except urllib.error.HTTPError as e:
+                print(path, "-> HTTP", e.code, e.reason)
+                print("  headers:", dict(e.headers))
+                print("  body:", e.read().decode(errors="replace")[:500])
+                return None
+
+        for p in ["shop.json", "products.json?limit=5", "products/count.json"]:
+            d = get(p)
+            if d:
+                print(json.dumps(d)[:800])
+availableSecrets:
+  secretManager:
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-key/versions/latest
+      env: SHOPIFY_KEY
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-secret/versions/latest
+      env: SHOPIFY_SEC
+timeout: 120s
+options:
+  logging: CLOUD_LOGGING_ONLY

@@ -1,0 +1,108 @@
+================================================================================
+PROJECT SCOPE - SHOPIFY AI AGENT ORCHESTRATOR
+================================================================================
+Source     : Google Meet recording 2026-12-25 (14 min 20 sec), screen share of
+             Shopify admin for bosnal.com (eco-friendly compostable tableware
+             store - sugarcane bagasse plates, wooden cutlery, bulk packs).
+Attendees  : Krishna Madhav (client / store owner, presenting),
+             Madhavi (client side), Ram (Ramamurthy Valavandan - delivery),
+             Vinoth S (delivery team).
+Date       : 25-Dec-2026
+
+--------------------------------------------------------------------------------
+1. PROBLEM STATEMENT
+--------------------------------------------------------------------------------
+Shopify sellers are forced to install one separate app per function. The
+bosnal.com store alone has 17 installed apps, including:
+
+  - Instafeed                  - display Instagram feed on the storefront
+  - Klaviyo                    - email marketing flows (welcome, abandoned
+                                 cart, win-back chains)
+  - UpPromote Affiliate        - affiliate program (~10% commission partners)
+  - Judge.me Reviews           - product review collection
+  - Shipy - Hide Shipping Rules, Flow, Messaging, Collective, etc.
+  - CedCommerce eBay Integration - marketplace sync (previously also used
+                                 their Amazon/Walmart connectors)
+
+The Shopify App Store is "a big ocean": thousands of single-purpose apps
+(PageFly page builder, speed optimizers, bundle apps, Microsoft Clarity,
+Shopify Marketplace Connect, ShipStation, Simprosys Google Shopping Feed...)
+and NO single app that integrates all of these functions in one place.
+
+Pain points stated by the client:
+  a) Managing/learning many separate apps, each with its own settings and fees.
+  b) External marketplace (Amazon, Walmart, eBay) orders must be checked
+     MANUALLY every day in each seller portal, then fulfilled one by one.
+  c) Earlier CedCommerce API sync Shopify -> Amazon/Walmart caused data
+     glitches and was removed. Key limitation: channel-specific pricing
+     could not be controlled (website vs Amazon vs Walmart prices differ
+     because free-shipping handling differs per channel).
+  d) Social posting currently relies on an external tool (posts to YouTube,
+     LinkedIn, Facebook, Google) instead of being controlled from their own
+     website.
+
+--------------------------------------------------------------------------------
+2. PROPOSED SOLUTION - ONE AI AGENT ORCHESTRATOR
+--------------------------------------------------------------------------------
+Build a single AI agent orchestrator ("one app that runs the entire show")
+that, depending on the need, invokes the right capability/app from one place.
+
+SCOPE ITEM 1 - Unified app orchestration
+  One agent/app replacing or orchestrating the 10+ single-purpose apps:
+  marketing, messaging, email flows, review collection, affiliate management,
+  Instagram/social feed display, and marketplace integrations. It must be
+  able to sync/interoperate with other apps where replacement is not possible.
+
+SCOPE ITEM 2 - Social media control agent
+  Post once from the store's own website/admin and have the agent:
+    - publish to all company social channels (YouTube, LinkedIn, Facebook,
+      Instagram, Google),
+    - schedule posts,
+    - run ads/campaigns on request,
+  removing dependence on Meta/third-party schedulers. Social channels are
+  controlled from one place - the client's own site.
+
+SCOPE ITEM 3 - Marketplace order & inventory consolidation
+  Integrate external vendor/marketplace accounts (Amazon, Walmart, eBay) so
+  that:
+    - all orders from all channels land in ONE page inside Shopify,
+    - inventory is synced across channels,
+    - channel-specific PRICE RULES are supported (different price per
+      channel to absorb shipping differences) - this is what broke the
+      previous CedCommerce-based setup,
+    - daily manual checking of each seller portal is eliminated.
+
+--------------------------------------------------------------------------------
+3. TEST ENVIRONMENT & ACCESS
+--------------------------------------------------------------------------------
+  - Testing will be done on DRAFT THEMES of bosnal.com (multiple drafts exist;
+    client is currently fixing errors on "Updated Whisk with new color
+    schemes" draft). The AI agent can be installed and tested against a
+    draft version before publishing.
+  - OPEN ISSUE: Shopify collaborator access grants whole-store access, not
+    draft-only. Krishna emailed Shopify support (25-Dec) to ask whether
+    draft-only access is possible; will revert.
+  - Fallback: develop/test on our own separate Shopify (dev) store first.
+
+--------------------------------------------------------------------------------
+4. AGREED NEXT STEPS
+--------------------------------------------------------------------------------
+  1. Krishna + Madhavi: write the initial requirement specification document
+     and share it (requirements only; no Shopify docs needed - delivery team
+     has retail/Shopify expertise in-house).
+  2. Krishna: follow up with Shopify support on draft-theme access; share
+     draft/test access once clarified.
+  3. Ram / delivery team: start work immediately on the three scope items;
+     progress update promised within 2 days.
+  4. Longer term: the orchestrator app is not just for bosnal.com - it is
+     potentially a product for ALL Shopify sellers facing the same
+     app-sprawl problem.
+
+--------------------------------------------------------------------------------
+5. REFERENCE LINKS (shared in meeting chat)
+--------------------------------------------------------------------------------
+  - Shopify App Store: https://apps.shopify.com/
+  - CedCommerce eBay Integration:
+    https://apps.shopify.com/ebay-integration
+  - Store: https://bosnal.com (Shopify admin store handle: "bosnal")
+================================================================================

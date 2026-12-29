@@ -1,0 +1,23 @@
+steps:
+  - name: python:3.12-slim
+    entrypoint: python3
+    args:
+      - -c
+      - |
+        import urllib.request, urllib.error, re
+        for url in ["https://3ypawr-44.myshopify.com/",
+                    "https://3ypawr-44.myshopify.com/products/omega-3-fish-oil-capsules-epa-dha"]:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                resp = urllib.request.urlopen(req, timeout=30)
+                html = resp.read(6000).decode(errors="replace")
+                t = re.search(r"<title[^>]*>(.*?)</title>", html, re.S)
+                print(url, "->", resp.status, "| final:", resp.url)
+                print("  title:", (t.group(1).strip() if t else "?")[:100])
+            except urllib.error.HTTPError as e:
+                b = e.read(3000).decode(errors="replace")
+                t = re.search(r"<title[^>]*>(.*?)</title>", b, re.S)
+                print(url, "->", e.code, "| title:", (t.group(1).strip() if t else b[:120])[:120])
+timeout: 120s
+options:
+  logging: CLOUD_LOGGING_ONLY

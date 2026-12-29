@@ -1,0 +1,44 @@
+steps:
+  - name: python:3.12-slim
+    entrypoint: python3
+    secretEnv: ['SHOPIFY_KEY', 'SHOPIFY_SEC']
+    args:
+      - -c
+      - |
+        import json, os, urllib.request
+
+        shop = "3ypawr-44.myshopify.com"
+        body = json.dumps({
+            "client_id": os.environ["SHOPIFY_KEY"],
+            "client_secret": os.environ["SHOPIFY_SEC"],
+            "grant_type": "client_credentials",
+        }).encode()
+        req = urllib.request.Request(
+            f"https://{shop}/admin/oauth/access_token",
+            data=body, headers={"Content-Type": "application/json"})
+        tok = json.load(urllib.request.urlopen(req, timeout=30))
+        scopes = sorted((tok.get("scope") or "").split(","))
+        print("TOTAL_SCOPES:", len(scopes))
+        for want in ["read_products", "write_products", "read_orders", "read_inventory"]:
+            print(want, "->", want in scopes)
+        print("PRODUCT_RELATED:", [s for s in scopes if "product" in s])
+        # also ask the API which scopes are actually granted to this install
+        r = urllib.request.Request(
+            f"https://{shop}/admin/oauth/access_scopes.json",
+            headers={"X-Shopify-Access-Token": tok["access_token"]})
+        try:
+            d = json.load(urllib.request.urlopen(r, timeout=30))
+            got = sorted(h["handle"] for h in d.get("access_scopes", []))
+            print("INSTALL_GRANTED:", len(got))
+            print("INSTALL_PRODUCT_RELATED:", [s for s in got if "product" in s])
+        except Exception as e:
+            print("access_scopes ERR:", e)
+timeout: 120s
+options:
+  logging: CLOUD_LOGGING_ONLY
+availableSecrets:
+  secretManager:
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-key/versions/latest
+      env: SHOPIFY_KEY
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-secret/versions/latest
+      env: SHOPIFY_SEC

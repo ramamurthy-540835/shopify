@@ -1,0 +1,61 @@
+steps:
+  - name: python:3.12-slim
+    entrypoint: python3
+    secretEnv: ['SHOPIFY_KEY', 'SHOPIFY_SEC']
+    args:
+      - -c
+      - |
+        import json, os, urllib.request
+
+        shop = "3ypawr-44.myshopify.com"
+        body = json.dumps({
+            "client_id": os.environ["SHOPIFY_KEY"],
+            "client_secret": os.environ["SHOPIFY_SEC"],
+            "grant_type": "client_credentials",
+        }).encode()
+        req = urllib.request.Request(
+            f"https://{shop}/admin/oauth/access_token",
+            data=body, headers={"Content-Type": "application/json"})
+        token = json.load(urllib.request.urlopen(req, timeout=30))["access_token"]
+
+        def call(path, payload=None, method="GET"):
+            data = json.dumps(payload).encode() if payload else None
+            r = urllib.request.Request(
+                f"https://{shop}/admin/api/2025-07/{path}", data=data, method=method,
+                headers={"X-Shopify-Access-Token": token,
+                         "Content-Type": "application/json"})
+            return json.load(urllib.request.urlopen(r, timeout=30))
+
+        existing = call("products.json?limit=50").get("products", [])
+        prod = next((p for p in existing if "omega" in (p.get("title") or "").lower()), None)
+        if not prod:
+            prod = call("products.json", {
+                "product": {
+                    "title": "Omega-3 Fish Oil Capsules (EPA & DHA)",
+                    "body_html": "<p>Purified fish oil rich in EPA &amp; DHA. Supports heart, brain and joint health. Third-party tested for heavy metals. 60 softgel capsules.</p><p><em>This product is not intended to diagnose, treat, cure, or prevent any disease.</em></p>",
+                    "vendor": "My Store",
+                    "product_type": "Supplements",
+                    "status": "active",
+                    "tags": "omega-3, fish oil, EPA, DHA, wellness, test-product",
+                    "variants": [{"price": "899.00", "sku": "OMG3-60"}],
+                }
+            }, "POST")["product"]
+            print("CREATED")
+        else:
+            print("FOUND_EXISTING")
+        v = (prod.get("variants") or [{}])[0]
+        print("id:", prod["id"])
+        print("title:", prod["title"])
+        print("handle:", prod["handle"])
+        print("status:", prod["status"])
+        print("price:", v.get("price"))
+        print("url:", f"https://{shop}/products/{prod['handle']}")
+timeout: 120s
+options:
+  logging: CLOUD_LOGGING_ONLY
+availableSecrets:
+  secretManager:
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-key/versions/latest
+      env: SHOPIFY_KEY
+    - versionName: projects/futuregenai-2027/secrets/shopify-api-secret/versions/latest
+      env: SHOPIFY_SEC

@@ -1,0 +1,10 @@
+# Large media / recordings - never push
+*.mp4
+*.wav
+*.m4a
+_extract/frames/
+# Client meeting transcript stays local
+_extract/transcript.txt
+# Local env/secrets
+.env
+*.key
